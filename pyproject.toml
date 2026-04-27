@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vetgeno"
+version = "0.1.0"
+description = "Veterinary Genomic Analysis Assistant with Knowledge Search"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "VetGeno Contributors"}
+]
+keywords = ["bioinformatics", "veterinary", "genomics", "cancer-research"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+dependencies = [
+    "click>=8.1.0",
+    "biopython>=1.81",
+    "pysam>=0.22.0",
+    "httpx>=0.24.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "jinja2>=3.1.0",
+    "rich>=13.0.0",
+    "anthropic>=0.18.0",
+    "openai>=1.0.0",
+    "langchain>=0.1.0",
+    "langchain-openai>=0.1.0",
+    "langchain-openrouter>=0.1.0",
+    "langchain-core>=0.1.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+]
+rag = [
+    "llama-index>=0.9.0",
+    "chromadb>=0.4.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/vetgeno/vetgeno"
+Documentation = "https://github.com/vetgeno/vetgeno#readme"
+Repository = "https://github.com/vetgeno/vetgeno"
+
+[project.scripts]
+vetgeno = "vetgeno.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vetgeno"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
