@@ -15,6 +15,7 @@ A Python CLI tool for veterinary professionals and researchers to analyze tumor 
 ## Features
 
 - **🧬 Genomic Analysis**: Parse VCF files, detect mutations, compare tumor vs normal samples
+- **🎯 VEP Integration**: Accurate gene annotation using Ensembl VEP API (FREE, no API key required)
 - **🔍 Knowledge Search**: Search PubMed for relevant veterinary literature
 - **🤖 AI Agent**: LangChain-powered agent that automatically orchestrates analysis workflows
 - **📊 Report Generation**: Create comprehensive markdown/HTML reports with citations
@@ -42,10 +43,13 @@ pip install -e .
 
 VetGeno depends on:
 - **Genomics**: BioPython, pysam (VCF/FASTA parsing)
-- **AI/ML**: langchain, langchain-openrouter, langchain-openai
+- **Annotation**: httpx (for Ensembl VEP API - free, no key required)
+- **AI/ML**: langchain, langchain-openai
 - **LLM Providers**: openai, anthropic (for multi-provider support)
 - **CLI**: click, rich (terminal UI)
 - **Configuration**: pydantic, pyyaml
+
+**Note**: VEP API is completely free and doesn't require any API key.
 
 ## Quick Start
 
@@ -173,6 +177,55 @@ export PUBMED_EMAIL="your@email.com"
 | Anthropic | Claude Sonnet 4 | Medium | Medium | Complex analysis |
 | OpenAI | GPT-4o | Medium | High | Best quality |
 
+## Genomic Annotation with VEP
+
+VetGeno uses **Ensembl VEP (Variant Effect Predictor)** API for accurate gene annotation:
+
+### What VEP Provides
+
+- **Gene Mapping**: Accurate gene symbols and coordinates from Ensembl
+- **Variant Consequences**: Standardized terms (missense, stop_gained, frameshift, etc.)
+- **Impact Levels**: HIGH, MODERATE, LOW, MODIFIER classifications
+- **Clinical Data**: ClinVar significance when available
+- **Prediction Scores**: PolyPhen and SIFT scores for missense variants
+- **Protein Domains**: Affected protein domains and functional regions
+
+### VEP API Details
+
+- **Provider**: Ensembl (European Bioinformatics Institute)
+- **Cost**: **Completely FREE** - no API key required
+- **Rate Limits**: No strict limits for reasonable use
+- **Species Supported**: Dog, Cat, Horse, Cow, Human, and more
+- **Caching**: 24-hour local cache for faster repeated analyses
+
+### How VEP Works
+
+```python
+# VEP automatically annotates variants when using detect_mutations
+from vetgeno.genomic.analyzer import MutationAnalyzer
+
+analyzer = MutationAnalyzer(use_vep=True, species="dog")
+annotated = analyzer.annotate_mutations(variants)
+
+# Each mutation includes VEP annotations:
+for mutation in annotated:
+    print(f"Gene: {mutation.gene}")
+    print(f"Consequence: {mutation.consequence}")
+    print(f"Impact: {mutation.vep_impact}")
+    print(f"PolyPhen: {mutation.polyphen_score}")
+    print(f"Clinical: {mutation.clinical_significance}")
+```
+
+### VEP vs Simplified Annotation
+
+| Feature | Simplified | VEP API |
+|---------|-----------|----------|
+| Gene Mapping | Hardcoded ranges | Real Ensembl data |
+| Consequences | 3 types | 20+ standardized terms |
+| Impact Prediction | Basic | VEP + PolyPhen/SIFT |
+| Clinical Data | None | ClinVar significance |
+| Accuracy | Low (prototype) | High (production) |
+
 ## Traditional CLI Commands
 
 ### Analyze VCF Files
@@ -242,14 +295,14 @@ vetgeno/
 │   │   └── agent.py           # Legacy agent (deprecated)
 │   ├── genomic/               # Genomic analysis
 │   │   ├── parser.py          # VCF/FASTA parsing
-│   │   ├── analyzer.py        # Mutation detection
+│   │   ├── analyzer.py        # Mutation detection with VEP
+│   │   ├── vep_annotator.py   # Ensembl VEP API integration
 │   │   └── interpreter.py     # LLM interpretation
 │   ├── search/                # Knowledge search
 │   │   ├── pubmed.py          # PubMed API integration
 │   │   └── sitesearch.py      # Site-specific search
 │   ├── llm/                   # LLM integration
-│   │   ├── client.py          # Multi-provider client
-│   │   └── openrouter_client.py
+│   │   └── client.py          # Multi-provider client
 │   └── report/                # Report generation
 │       └── generator.py       # Markdown/HTML reports
 ├── tests/
